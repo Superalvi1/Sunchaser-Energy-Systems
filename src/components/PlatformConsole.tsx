@@ -22,6 +22,9 @@ export default function PlatformConsole({ onExit }: { onExit?: () => void }) {
   const [form, setForm] = useState({ name: "", ownerName: "", ownerUsername: "", ownerEmail: "", planId: "pilot", trialDays: "14", storageLimitMb: "" });
   const [pay, setPay] = useState<{ id: string; amount: string; method: string; reference: string; coversTo: string } | null>(null);
 
+  const [staff, setStaff] = useState<{ companyId: string; companyName: string; name: string; username: string; email: string; role: string } | null>(null);
+  const [addingStaff, setAddingStaff] = useState(false);
+
   const load = useCallback(async () => {
     try {
       const [o, p] = await Promise.all([platformRequest<{ companies: Row[] }>("/overview"), platformRequest<{ plans: Array<{ id: string; name: string }> }>("/plans")]);
@@ -44,6 +47,20 @@ export default function PlatformConsole({ onExit }: { onExit?: () => void }) {
     await platformRequest(`/companies/${pay.id}/payments`, "POST", { amountPkr: Number(pay.amount), method: pay.method, reference: pay.reference, paidAt: new Date().toISOString().slice(0, 10), coversTo: pay.coversTo || undefined });
     setPay(null);
   }, "Payment recorded."); };
+
+  const addStaff = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!staff || addingStaff) return;
+    const { companyId, companyName, ...input } = staff;
+    setAddingStaff(true);
+    void act(async () => {
+      const { member, temporaryPassword } = await platformRequest<{ member: { username: string; role: string }; temporaryPassword: string }>(
+        `/companies/${encodeURIComponent(companyId)}/members`, "POST", input,
+      );
+      setSecret({ title: `${member.role} at ${companyName}`, username: member.username, password: temporaryPassword });
+      setStaff(null);
+    }, "Staff login created.").finally(() => setAddingStaff(false));
+  };
 
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-6 text-slate-100" data-testid="platform-console">
@@ -79,6 +96,7 @@ export default function PlatformConsole({ onExit }: { onExit?: () => void }) {
                     <td>{r.paidPkr.toLocaleString()}</td>
                     <td className="space-x-1 p-2 text-right whitespace-nowrap">
                       {r.id !== "sunchaser" ? (<>
+                        {r.status === "active" ? <button className={ghostCls} disabled={addingStaff || Boolean(secret)} onClick={() => setStaff({ companyId: r.id, companyName: r.name, name: "", username: "", email: "", role: "Sales Executive" })}>Add staff</button> : null}
                         <button className={ghostCls} onClick={() => setPay({ id: r.id, amount: "", method: "Bank transfer", reference: "", coversTo: "" })}>Record payment</button>
                         {r.status === "suspended" ? <button className={ghostCls} onClick={() => setStatus(r.id, "active")}>Reactivate</button> : <button className={ghostCls} onClick={() => setStatus(r.id, "suspended")}>Suspend</button>}
                       </>) : <span className="text-xs text-slate-500">founding company</span>}
@@ -89,6 +107,20 @@ export default function PlatformConsole({ onExit }: { onExit?: () => void }) {
             </table>
           </div>
         </section>
+
+        {staff ? (
+          <form onSubmit={addStaff} className="space-y-3 rounded-xl border border-slate-800 bg-slate-900 p-4" data-testid="add-staff-form">
+            <h2 className="font-bold">Add a staff login for {staff.companyName}</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="text-sm">Full name<input className={inputCls} required maxLength={120} value={staff.name} onChange={(e) => setStaff({ ...staff, name: e.target.value })} /></label>
+              <label className="text-sm">Username<input className={inputCls} required minLength={3} maxLength={60} pattern="[a-zA-Z0-9._\\-]+" autoComplete="off" value={staff.username} onChange={(e) => setStaff({ ...staff, username: e.target.value })} /></label>
+              <label className="text-sm">Work email<input className={inputCls} type="email" required maxLength={160} value={staff.email} onChange={(e) => setStaff({ ...staff, email: e.target.value })} /></label>
+              <label className="text-sm">Role<select className={inputCls} value={staff.role} onChange={(e) => setStaff({ ...staff, role: e.target.value })}><option>Sales Executive</option><option>Sales Manager</option><option>Accounts Manager</option></select></label>
+            </div>
+            <p className="text-xs text-slate-400">Use an individual account for each staff member. The company’s plan sets the number of seats.</p>
+            <div className="flex gap-2"><button className={btnCls} disabled={addingStaff} type="submit">{addingStaff ? "Creating login…" : "Create staff login"}</button><button type="button" className={ghostCls} disabled={addingStaff} onClick={() => setStaff(null)}>Cancel</button></div>
+          </form>
+        ) : null}
 
         {pay ? (
           <form onSubmit={submitPay} className="space-y-2 rounded-xl border border-slate-800 bg-slate-900 p-4" data-testid="payment-form">
