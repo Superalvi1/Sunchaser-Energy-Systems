@@ -34,7 +34,7 @@ migration is absent, so the backend goes first.
 
 ## C. Before the window (owner)
 
-- [ ] PR #112 (reset-link fix) merged and deployed first, or confirm it rides along (its commit is already in #111).
+- [ ] Reset-link fix deployed first: draft PR #124 (supersedes #112; #111 only carries the older #112 commit, which depends on NODE_ENV). Merge #124 before this, then update this branch.
 - [ ] Restore rehearsal from the real daily backup on scratch PostgreSQL 17 passed (`MAC_RESTORE_REHEARSAL.md`), 0 failures.
 - [ ] A fresh production backup taken and downloadable, timestamp written here: ________
 - [ ] Current PostgREST image recorded, then pinned (`POSTGREST_PIN.md`), not in the same window as a migration.
