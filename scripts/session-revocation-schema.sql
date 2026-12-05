@@ -12,6 +12,10 @@
 -- and reports sessionRevocationActive=false on /health; tokens issued earlier keep working until they expire.
 
 begin;
+-- Never queue behind a long transaction: a waiting ALTER TABLE on users blocks every sign-in and token check behind it.
+-- If this times out nothing is applied; run the file again in a quieter moment.
+set local lock_timeout = '5s';
+set local statement_timeout = '60s';
 
 alter table public.users add column if not exists session_epoch integer not null default 0;
 comment on column public.users.session_epoch is
