@@ -59,42 +59,69 @@ Agents: CEO, Sales, Finance, Operations, Support, Procurement.
 
 ---
 
-## Next Visible Product Priorities
+### Shipped since the last update (July to October 2026)
 
-Ordered by user-facing impact after security foundation:
-
-| # | Initiative | Description | Depends on |
-|---|------------|-------------|------------|
-| 1 | **AI Quote Builder** | AI-assisted quotation drafting with CRM context, PDF export, approval flow | AI V1–V4, sales ownership, quote APIs |
-| 2 | **AI Executive Dashboard** | CEO/Director view powered by `BusinessIntelligenceEngine` + enterprise UI | V4 intelligence, dashboard component |
-| 3 | **Global Search** | Unified search across leads, projects, documents, knowledge | Knowledge indexer, documents pipeline |
-| 4 | **Knowledge Center** | Production knowledge UI wired to `server/knowledge` + documents | V5 backend, routes, permissions |
-| 5 | **Mobile / PWA** | Field technician and sales mobile experience | Capacitor, auth, technician ownership APIs |
+| Area | Delivered | Key PRs |
+|------|-----------|---------|
+| **Hosting** | Production CRM, website, quote and marketplace cron moved to Railway (private Postgres, object storage, PostgREST compatibility, cutover smoke suite) | Sept 24–25 commits, #88–#92 |
+| **Smart Quote** | Public self-service quote builder, staff Smart Quote, BOQ pricing, catalogue (GoodWe, Knox, Dyness), redesigned PDF + picture export, price controls, cover and payment-terms pages | #66–#76, #94–#96, #103, #118 |
+| **WhatsApp** | Official Meta Cloud API inbox only (unofficial WhatsApp Web transport removed), Embedded Signup outbound credentials, business-portfolio verification, sales replies with confirmed Smart Quote estimates | #45, #47, #107 |
+| **AI** | Selectable sales AI providers with connection diagnostics; Sunchaser AI Learning Studio with CRM SSO | #108, Sept 26–27 commits |
+| **CRM / Finance** | Unified client workspace, saved client quotations, lead bulk-select/delete, Vyapar import, standalone Accounts workspace, invoice print-preview fix, session recovery | #48, #61, #102–#106, #110, #116, #119 |
+| **Mobile** | Android Play releases up to 1.0.16 (API 36, Play policy pages, native PDF handoff fixes); iOS foundation | #40, #54, #56, #60, #62, #109 |
+| **Marketplace** | Guarded daily supplier price sync, catalogue manager overrides, public RPC contract | #31–#39 |
 
 ---
 
-## 3-Month Roadmap (Q3 2026)
+## Release Queue (open, not yet in production)
 
-### Month 1 — Quote & Executive Intelligence
+Merging to `main` deploys to production, so these go in this order, each with the owner gate in `docs/ops/DEPLOYMENT_PLAN.md`.
 
-- [ ] AI Quote Builder MVP: template + line items + safe CRM context injection
-- [ ] Wire `BusinessIntelligenceEngine` to Executive Dashboard (replace static mock metrics)
-- [ ] Quote PDF pipeline audit (ownership on preview/download)
-- [ ] Inventory engine route wiring design doc (no implementation required for MVP)
+| Order | PR | What | Status |
+|-------|----|------|--------|
+| 1 | #112 | Hotfix: stop returning password-reset and verification links to the caller | Draft, mergeable. **Security, ship first.** |
+| 2 | #114, #115 | Backports: invoice id collisions, customer-code clash retry | Draft |
+| 3 | #111 | Release candidate: Smart Quote versions, server-side logout, payment guard, atomic invoice save (4 migrations, backend first) | Draft, has conflicts with `main` |
+| 4 | #117 | Android 1.0.18 (21) signed bundle + native CRM routing | Draft, needs physical-device test |
+| 5 | #113 → #121 → #122 | SaaS multi-company pilot, hosted acceptance, installer staff setup | Draft, stacked on #111 |
+| — | #101 | WhatsApp approved-template sending (first WA CRM port) | Needs rebase + one Meta test-number send |
+| — | #120 | Muse text-only WhatsApp pilot | Draft, needs separate approval to activate |
 
-### Month 2 — Search & Knowledge
+---
 
-- [ ] Global Search API: unified query endpoint, ownership-filtered results
-- [ ] Knowledge Center production UI (replace mock behind feature flag)
-- [ ] Documents → Knowledge indexing path (OCR queue integration)
-- [ ] Automation engine: wire `lead_created` + `quote_accepted` triggers to CRM events
+## Next Visible Product Priorities
 
-### Month 3 — Mobile & Automation
+| # | Initiative | Description | Depends on |
+|---|------------|-------------|------------|
+| 1 | **Ship the release queue** | Land #112, backports, #111 and Android 1.0.18 so production matches tested work | Owner gates, migrations reviewed |
+| 2 | **WhatsApp template sending** | Message customers outside the 24-hour window from the inbox | #101 rebased, Meta test send |
+| 3 | **Repo hygiene** | Remove committed `database.json`, backups, zip and screenshots from a public repo; rotate any exposed credentials | Owner decision |
+| 4 | **SaaS pilot** | Company isolation, ownership, numbering, branding, onboarding | #111 merged, then #113 stack |
+| 5 | **Executive dashboard / Knowledge Center** | Carried over from Q3 plan, not started | AI V4, knowledge routes |
 
-- [ ] PWA manifest, offline shell, technician job list mobile UX
-- [ ] Capacitor Android beta (field photo upload, job status)
-- [ ] Automation rules admin UI (read-only rules list first)
-- [ ] Inventory GRN flow UI (warehouse manager role)
+---
+
+## Q4 2026 – Q1 2027 Plan
+
+### December 2026
+
+- [ ] Ship #112 password-reset hotfix
+- [ ] Ship #114/#115 backports
+- [ ] Close superseded July–September WhatsApp Web and Railway cutover PRs
+- [ ] Update docs that still name Render/Vercel as hosting
+
+### January 2027
+
+- [ ] Resolve #111 conflicts and ship the release candidate (backend first)
+- [ ] Android 1.0.18 internal test, then Play release
+- [ ] WhatsApp template sending (#101), then staff notifications and consent tracking (WA CRM port order from #100)
+
+### February – March 2027
+
+- [ ] SaaS multi-company pilot with one installer (#113, #121, #122)
+- [ ] Permission-controlled WhatsApp broadcasts
+- [ ] Executive dashboard on `BusinessIntelligenceEngine`
+- [ ] Decide on Muse pilot (#120) activation
 
 ---
 
@@ -102,26 +129,27 @@ Ordered by user-facing impact after security foundation:
 
 | Quarter | Theme | Milestones |
 |---------|-------|------------|
-| **Q3 2026** | Intelligent sales | AI Quote Builder, Executive Dashboard, search MVP |
-| **Q4 2026** | Operations platform | Knowledge Center live, workflow approvals on quotes/projects, inventory routes |
-| **Q1 2027** | Field & automation | Mobile GA, automation rules production, delivery ↔ inventory linkage |
-| **Q2 2027** | Multi-tenant SaaS prep | `companyId` auth, tenant provisioning, billing hooks, per-tenant feature flags |
+| **Q3 2026** ✅ | Railway + Smart Quote | Railway cutover, public/staff Smart Quote, Meta-only WhatsApp inbox |
+| **Q4 2026** | Stabilise and ship | Security hotfix, release candidate, Android 1.0.18, template sending |
+| **Q1 2027** | SaaS pilot + messaging | Multi-company pilot, WhatsApp notifications/consent/broadcasts |
+| **Q2 2027** | Intelligence + field | Executive dashboard, Knowledge Center, mobile field workflows |
 
 ---
 
 ## Release Milestones
 
-| Milestone | Target | Exit criteria |
-|-----------|--------|---------------|
-| **M1 — Secure CRM** | Shipped | Phase 1A + 1B complete |
-| **M2 — AI Assistant** | Shipped | V1 chat + safe context in production |
-| **M3 — AI Intelligence** | Shipped | V4 deterministic insights + tests |
-| **M4 — Architecture engines** | Shipped | Knowledge, workflow, inventory, automation backends + test suites |
-| **M5 — AI Quote Builder** | Q3 2026 | End-to-end quote draft → PDF → ownership checks |
-| **M6 — Executive OS** | Q3 2026 | Live BI dashboard for Admin/Director |
-| **M7 — Knowledge Center** | Q4 2026 | Production UI + document indexing |
-| **M8 — Mobile Field** | Q1 2027 | Technician PWA/Capacitor in field use |
-| **M9 — SaaS Platform** | Q2 2027 | Multi-tenant auth + onboarding |
+| Milestone | Target | Status |
+|-----------|--------|--------|
+| **M1 — Secure CRM** | — | Shipped |
+| **M2 — AI Assistant** | — | Shipped |
+| **M3 — AI Intelligence** | — | Shipped |
+| **M4 — Architecture engines** | — | Shipped |
+| **M5 — AI Quote Builder** | Q3 2026 | Shipped as Smart Quote (public + staff) |
+| **M6 — Executive OS** | Q2 2027 | Not started (moved from Q3 2026) |
+| **M7 — Knowledge Center** | Q2 2027 | Not started (moved from Q4 2026) |
+| **M8 — Mobile Field** | Q2 2027 | Android app live on Play; field workflows not started |
+| **M9 — SaaS Platform** | Q1 2027 pilot | In draft PRs (#113, #121, #122) |
+| **M10 — Railway hosting** | Q3 2026 | Shipped |
 
 ---
 
@@ -129,9 +157,9 @@ Ordered by user-facing impact after security foundation:
 
 - FIFO inventory costing (architecture only)
 - Supplier payments / accounting integration
-- WhatsApp/email automation delivery (stubs only)
+- WhatsApp template sending, broadcasts and automations (inbox and replies are live; these are not)
 - Knowledge embeddings / vector search
-- Multi-tenant production auth
+- Multi-tenant production auth (pilot only, in draft PRs)
 
 ---
 
@@ -144,4 +172,4 @@ Ordered by user-facing impact after security foundation:
 
 ---
 
-*Last updated: 2026-07-08*
+*Last updated: 2026-12-05 (draft)*
