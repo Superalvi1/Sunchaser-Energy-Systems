@@ -79,7 +79,7 @@ Merging to `main` deploys to production, so these go in this order, each with th
 
 | Order | PR | What | Status |
 |-------|----|------|--------|
-| 1 | #112 | Hotfix: stop returning password-reset and verification links to the caller | Draft, mergeable. **Security, ship first.** |
+| 1 | #124 (supersedes #112) | Hotfix: stop returning password-reset and verification links to the caller, without relying on `NODE_ENV` | Draft. **Security, ship first.** |
 | 2 | #114, #115 | Backports: invoice id collisions, customer-code clash retry | Draft |
 | 3 | #111 | Release candidate: Smart Quote versions, server-side logout, payment guard, atomic invoice save (4 migrations, backend first) | Draft, has conflicts with `main` |
 | 4 | #117 | Android 1.0.18 (21) signed bundle + native CRM routing | Draft, needs physical-device test |
@@ -93,7 +93,7 @@ Merging to `main` deploys to production, so these go in this order, each with th
 
 | # | Initiative | Description | Depends on |
 |---|------------|-------------|------------|
-| 1 | **Ship the release queue** | Land #112, backports, #111 and Android 1.0.18 so production matches tested work | Owner gates, migrations reviewed |
+| 1 | **Ship the release queue** | Land #124 (password-reset hotfix), backports, #111 and Android 1.0.18 so production matches tested work | Owner gates, migrations reviewed |
 | 2 | **WhatsApp template sending** | Message customers outside the 24-hour window from the inbox | #101 rebased, Meta test send |
 | 3 | **Repo hygiene** | Remove committed `database.json`, backups, zip and screenshots from a public repo; rotate any exposed credentials | Owner decision |
 | 4 | **SaaS pilot** | Company isolation, ownership, numbering, branding, onboarding | #111 merged, then #113 stack |
@@ -105,7 +105,7 @@ Merging to `main` deploys to production, so these go in this order, each with th
 
 ### December 2026
 
-- [ ] Ship #112 password-reset hotfix
+- [ ] Ship #124 password-reset hotfix (supersedes #112)
 - [ ] Ship #114/#115 backports
 - [ ] Close superseded July–September WhatsApp Web and Railway cutover PRs
 - [ ] Update docs that still name Render/Vercel as hosting
