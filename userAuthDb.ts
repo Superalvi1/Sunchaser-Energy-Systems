@@ -71,7 +71,9 @@ export function publicAppUrl(path: string) {
 }
 
 export async function sendAuthEmail(to: string, subject: string, html: string) {
-  console.log("[Auth Email]", process.env.NODE_ENV === "production" ? { to, subject } : { to, subject, html: html.slice(0, 200) });
+  // The body holds one-time links. Log it only when a developer opts in locally; never rely on NODE_ENV,
+  // because production serves the built app whether or not NODE_ENV is set.
+  console.log("[Auth Email]", process.env.AUTH_DEBUG_LOG_LINKS === "1" ? { to, subject, html: html.slice(0, 200) } : { to, subject });
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.AUTH_EMAIL_FROM || "Sunchaser <noreply@sunchaser-energy.com>";
   if (!apiKey) return { sent: false, logged: true };
@@ -335,7 +337,8 @@ export async function registerUser(
   return {
     user: mapUserRow(row),
     needsApproval,
-    verificationUrl: process.env.NODE_ENV === "production" ? null : verificationUrl,
+    // Never hand the verification link to the caller: it only belongs in the account owner's inbox.
+    verificationUrl: null,
     message: needsApproval
       ? "Registration submitted. Verify your email, then wait for Super Admin approval."
       : "Registration complete. You can sign in now.",
