@@ -80,10 +80,9 @@ Merging to `main` deploys to production, so these go in this order, each with th
 | Order | PR | What | Status |
 |-------|----|------|--------|
 | 1 | #124 (supersedes #112) | Hotfix: stop returning password-reset and verification links to the caller, without relying on `NODE_ENV` | Draft. **Security, ship first.** |
-| 2 | #114, #115 | Backports: invoice id collisions, customer-code clash retry | Draft |
-| 3 | #111 | Release candidate: Smart Quote versions, server-side logout, payment guard, atomic invoice save (4 migrations, backend first) | Draft, has conflicts with `main` |
-| 4 | #117 | Android 1.0.18 (21) signed bundle + native CRM routing | Draft, needs physical-device test |
-| 5 | #113 → #121 → #122 | SaaS multi-company pilot, hosted acceptance, installer staff setup | Draft, stacked on #111 |
+| 2 | #125 (supersedes #111, #114, #115) | Release candidate RC1: Smart Quote versions, server-side logout, payment guard, atomic invoice save, id/customer-code collision fixes (4 migrations, backend first; checklist `docs/ops/RELEASE_CHECKLIST_RC1.md`) | Draft |
+| 3 | #117 | Android 1.0.18 (21) signed bundle + native CRM routing | Draft, needs physical-device test |
+| 4 | #113 → #121 → #122 | SaaS multi-company pilot, hosted acceptance, installer staff setup | Draft, stacked on #111 |
 | — | #101 | WhatsApp approved-template sending (first WA CRM port) | Needs rebase + one Meta test-number send |
 | — | #120 | Muse text-only WhatsApp pilot | Draft, needs separate approval to activate |
 
@@ -93,7 +92,7 @@ Merging to `main` deploys to production, so these go in this order, each with th
 
 | # | Initiative | Description | Depends on |
 |---|------------|-------------|------------|
-| 1 | **Ship the release queue** | Land #124 (password-reset hotfix), backports, #111 and Android 1.0.18 so production matches tested work | Owner gates, migrations reviewed |
+| 1 | **Ship the release queue** | Land #124 (password-reset hotfix), RC1 (#125) and Android 1.0.18 so production matches tested work | Owner gates, migrations reviewed |
 | 2 | **WhatsApp template sending** | Message customers outside the 24-hour window from the inbox | #101 rebased, Meta test send |
 | 3 | **Repo hygiene** | Remove committed `database.json`, backups, zip and screenshots from a public repo; rotate any exposed credentials | Owner decision |
 | 4 | **SaaS pilot** | Company isolation, ownership, numbering, branding, onboarding | #111 merged, then #113 stack |
@@ -106,13 +105,12 @@ Merging to `main` deploys to production, so these go in this order, each with th
 ### December 2026
 
 - [ ] Ship #124 password-reset hotfix (supersedes #112)
-- [ ] Ship #114/#115 backports
 - [ ] Close superseded July–September WhatsApp Web and Railway cutover PRs
 - [ ] Update docs that still name Render/Vercel as hosting
 
 ### January 2027
 
-- [ ] Resolve #111 conflicts and ship the release candidate (backend first)
+- [ ] Ship release candidate RC1 (#125, backend first)
 - [ ] Android 1.0.18 internal test, then Play release
 - [ ] WhatsApp template sending (#101), then staff notifications and consent tracking (WA CRM port order from #100)
 
