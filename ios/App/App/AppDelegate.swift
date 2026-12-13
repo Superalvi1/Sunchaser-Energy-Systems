@@ -1,48 +1,130 @@
 import UIKit
 import Capacitor
+import LocalAuthentication
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
 
+    /// Face ID / Touch ID / passcode lock. Same rules as Android (MainActivity.java):
+    /// lock at launch and after 5 minutes in the background, only when the phone has a passcode.
+    private let relockAfter: TimeInterval = 5 * 60
+    private var lockRequired = true
+    private var backgroundedAt: Date?
+    private var authenticating = false
+    private var autoPrompted = false
+    private var lockView: UIView?
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
         return true
     }
 
     func applicationWillResignActive(_ application: UIApplication) {
-        // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
-        // Use this method to pause ongoing tasks, disable timers, and invalidate graphics rendering callbacks. Games should use this method to pause the game.
+        // Hide customer data in the app switcher.
+        if !authenticating { showLockView(withButton: false) }
     }
 
     func applicationDidEnterBackground(_ application: UIApplication) {
-        // Use this method to release shared resources, save user data, invalidate timers, and store enough application state information to restore your application to its current state in case it is terminated later.
-        // If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
+        backgroundedAt = Date()
     }
 
     func applicationWillEnterForeground(_ application: UIApplication) {
-        // Called as part of the transition from the background to the active state; here you can undo many of the changes made on entering the background.
+        if let since = backgroundedAt, Date().timeIntervalSince(since) >= relockAfter {
+            lockRequired = true
+            autoPrompted = false
+        }
+        backgroundedAt = nil
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        if authenticating { return }
+        if lockRequired && Self.deviceIsSecured() {
+            showLockView(withButton: true)
+            // Prompt once by itself; after a cancel the person taps Unlock.
+            if !autoPrompted {
+                autoPrompted = true
+                unlock()
+            }
+        } else {
+            lockRequired = false
+            hideLockView()
+        }
     }
 
-    func applicationWillTerminate(_ application: UIApplication) {
-        // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+    // MARK: - App lock
+
+    private static func deviceIsSecured() -> Bool {
+        var error: NSError?
+        return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
     }
+
+    @objc private func unlock() {
+        guard !authenticating else { return }
+        authenticating = true
+        let context = LAContext()
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Sunchaser CRM") { success, _ in
+            DispatchQueue.main.async {
+                self.authenticating = false
+                if success {
+                    self.lockRequired = false
+                    self.hideLockView()
+                }
+            }
+        }
+    }
+
+    private func showLockView(withButton: Bool) {
+        guard let window = window else { return }
+        let view: UIView
+        if let existing = lockView {
+            view = existing
+        } else {
+            view = UIView(frame: window.bounds)
+            view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            view.backgroundColor = .white
+            let logo = UIImageView(image: UIImage(named: "Splash"))
+            logo.contentMode = .scaleAspectFit
+            logo.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(logo)
+            let button = UIButton(type: .system)
+            button.tag = 4401
+            button.setTitle("Unlock", for: .normal)
+            button.titleLabel?.font = .boldSystemFont(ofSize: 18)
+            button.backgroundColor = UIColor(red: 0.95, green: 0.74, blue: 0.32, alpha: 1)
+            button.setTitleColor(UIColor(red: 0.08, green: 0.13, blue: 0.2, alpha: 1), for: .normal)
+            button.layer.cornerRadius = 12
+            button.translatesAutoresizingMaskIntoConstraints = false
+            button.addTarget(self, action: #selector(unlock), for: .touchUpInside)
+            view.addSubview(button)
+            NSLayoutConstraint.activate([
+                logo.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                logo.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -40),
+                logo.widthAnchor.constraint(equalTo: view.widthAnchor),
+                logo.heightAnchor.constraint(equalTo: view.widthAnchor),
+                button.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -48),
+                button.widthAnchor.constraint(equalToConstant: 200),
+                button.heightAnchor.constraint(equalToConstant: 52),
+            ])
+            lockView = view
+        }
+        view.viewWithTag(4401)?.isHidden = !withButton
+        if view.superview == nil { window.addSubview(view) }
+        window.bringSubviewToFront(view)
+    }
+
+    private func hideLockView() {
+        lockView?.removeFromSuperview()
+    }
+
+    // MARK: - Capacitor
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        // Called when the app was launched with a url. Feel free to add additional processing here,
-        // but if you want the App API to support tracking app url opens, make sure to keep this call
         return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
     }
 
     func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {
-        // Called when the app was launched with an activity, including Universal Links.
-        // Feel free to add additional processing here, but if you want the App API to support
-        // tracking app url opens, make sure to keep this call
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
