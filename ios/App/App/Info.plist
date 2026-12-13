@@ -22,10 +22,14 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Sunchaser CRM uses the camera so you can photograph installations, deliveries, and support issues directly from a job record.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Sunchaser CRM uses Face ID to keep your invoices and account details private on this iPhone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Sunchaser CRM uses your location only when you confirm a delivery challan or record field work, to attach the correct site location to that record. It does not track you in the background.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -36,7 +40,7 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
